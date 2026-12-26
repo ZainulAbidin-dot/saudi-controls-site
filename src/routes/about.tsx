@@ -22,24 +22,21 @@ import svcBms from "@/assets/svc-bms.jpg";
 import svcComms from "@/assets/svc-comms-2.jpeg";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
+import { Ltr, Rich, useI18n } from "@/i18n";
+import { FOUNDED_YEAR } from "@/lib/contact";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About — Saudi Controls " },
-      {
-        name: "description",
-        content:
-          "Rooted in heritage, engineered for the future. Saudi Controls architects future-ready control ecosystems where innovation meets reliability.",
-      },
-      { property: "og:title", content: "About — Saudi Controls " },
-      {
-        property: "og:description",
-        content:
-          "Where local talent meets global expertise to turn ambition into operational reality.",
-      },
-    ],
-  }),
+  head: ({ match }) => {
+    const { meta } = match.context.i18n.m.about;
+    return {
+      meta: [
+        { title: meta.title },
+        { name: "description", content: meta.description },
+        { property: "og:title", content: meta.title },
+        { property: "og:description", content: meta.ogDescription },
+      ],
+    };
+  },
   component: AboutPage,
 });
 
@@ -52,6 +49,8 @@ const fadeUp = {
 };
 
 function Hero() {
+  const t = useI18n().m.about.hero;
+
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const yOrb1 = useTransform(scrollYProgress, [0, 1], [0, 180]);
@@ -62,11 +61,11 @@ function Hero() {
     <section ref={ref} className="relative isolate overflow-hidden pt-40 pb-28 md:pt-52 md:pb-36">
       <motion.div
         style={{ y: yOrb1 }}
-        className="pointer-events-none absolute -top-32 -left-32 h-[28rem] w-[28rem] rounded-full bg-radial-mint opacity-70 blur-2xl"
+        className="pointer-events-none absolute -top-32 -start-32 h-[28rem] w-[28rem] rounded-full bg-radial-mint opacity-70 blur-2xl"
       />
       <motion.div
         style={{ y: yOrb2 }}
-        className="pointer-events-none absolute -top-10 right-0 h-[22rem] w-[22rem] rounded-full bg-radial-amber opacity-60 blur-2xl"
+        className="pointer-events-none absolute -top-10 end-0 h-[22rem] w-[22rem] rounded-full bg-radial-amber opacity-60 blur-2xl"
       />
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent,oklch(from_var(--color-background)_l_c_h_/_0.9))]" />
 
@@ -76,21 +75,20 @@ function Hero() {
             to="/"
             className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-foreground/60 hover:text-foreground transition-colors"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Home
+            <ArrowLeft className="rtl:-scale-x-100 h-3.5 w-3.5" />
+            {t.back}
           </Link>
         </motion.div>
 
         <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.1 }} className="mt-6">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/10 bg-white/60 px-3.5 py-1.5 text-xs font-medium text-foreground/70 backdrop-blur">
             <Sparkles className="h-3.5 w-3.5" />
-            About Saudi Controls
+            {t.pill}
           </span>
         </motion.div>
 
         <h1 className="mt-7 max-w-5xl font-display text-5xl leading-[1.02] tracking-tight md:text-7xl lg:text-[5.5rem]">
-          Rooted in heritage, <span className="italic text-accent">engineered for the future</span>
-          <span className="text-foreground/40"> — and the decades beyond.</span>
+          <Rich text={t.title} styles={{ em: "italic text-accent", muted: "text-foreground/40" }} />
         </h1>
 
         <motion.p
@@ -98,8 +96,7 @@ function Hero() {
           transition={{ ...fadeUp.transition, delay: 0.25 }}
           className="mt-8 max-w-2xl text-lg text-foreground/65 leading-relaxed"
         >
-          We architect future-ready control ecosystems where innovation meets reliability — pairing
-          local talent with global expertise to turn ambition into operational reality.
+          {t.intro}
         </motion.p>
 
         <motion.div
@@ -107,14 +104,11 @@ function Hero() {
           transition={{ ...fadeUp.transition, delay: 0.35 }}
           className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-foreground/10 bg-foreground/10 md:grid-cols-4"
         >
-          {[
-            { k: "12+", v: "Years of engineering" },
-            { k: "240+", v: "Systems deployed" },
-            { k: "90%", v: "Client retention" },
-            { k: "24/7", v: "Operations & support" },
-          ].map((s) => (
+          {t.stats.map((s) => (
             <div key={s.k} className="bg-background p-6">
-              <div className="font-display text-3xl italic md:text-4xl">{s.k}</div>
+              <div className="font-display text-3xl italic md:text-4xl">
+                <Ltr>{s.k}</Ltr>
+              </div>
               <div className="mt-2 text-xs uppercase tracking-[0.18em] text-foreground/55">
                 {s.v}
               </div>
@@ -127,6 +121,8 @@ function Hero() {
 }
 
 function Story() {
+  const t = useI18n().m.about.story;
+
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const yBig = useTransform(scrollYProgress, [0, 1], [60, -60]);
@@ -143,15 +139,14 @@ function Story() {
             <span className="font-mono">01</span>
             <span className="h-px w-10 bg-foreground/20" />
             <Compass className="h-3.5 w-3.5" />
-            <span>Our Story</span>
+            <span>{t.label}</span>
           </motion.div>
 
           <motion.h2
             {...fadeUp}
             className="mt-6 font-display text-4xl leading-[1.05] tracking-tight md:text-5xl lg:text-[3.25rem]"
           >
-            A commitment to excellence, integrity and{" "}
-            <span className="italic text-accent">measured innovation.</span>
+            <Rich text={t.title} styles={{ em: "italic text-accent" }} />
           </motion.h2>
 
           <motion.p
@@ -159,9 +154,7 @@ function Story() {
             transition={{ ...fadeUp.transition, delay: 0.15 }}
             className="mt-6 text-base leading-relaxed text-foreground/65 md:text-lg"
           >
-            Saudi Controls was founded on a simple conviction: the control systems quietly running
-            modern cities deserve the same rigor as the architecture above them. Our values are
-            rooted in heritage and sharpened by an obsession with what comes next.
+            {t.p1}
           </motion.p>
 
           <motion.p
@@ -169,20 +162,17 @@ function Story() {
             transition={{ ...fadeUp.transition, delay: 0.25 }}
             className="mt-5 text-base leading-relaxed text-foreground/65 md:text-lg"
           >
-            We remain focused on adopting new technologies, advancing sustainability and elevating
-            operational efficiency — together with partners who hold themselves to the same
-            standard.
+            {t.p2}
           </motion.p>
 
           <motion.blockquote
             {...fadeUp}
             transition={{ ...fadeUp.transition, delay: 0.35 }}
-            className="mt-10 border-l-2 border-accent/50 pl-5 font-display text-lg italic text-foreground/75"
+            className="mt-10 border-s-2 border-accent/50 ps-5 font-display text-lg italic text-foreground/75"
           >
-            “Our progress is measured not in deployments shipped, but in the systems still running
-            flawlessly a decade later.”
+            {t.quote}
             <span className="mt-3 block text-xs not-italic uppercase tracking-[0.2em] text-foreground/50">
-              — Founder & Managing Director
+              {t.quoteBy}
             </span>
           </motion.blockquote>
         </div>
@@ -199,7 +189,7 @@ function Story() {
             >
               <img
                 src={founder}
-                alt="Founder portrait"
+                alt={t.founderAlt}
                 className="h-full w-full object-cover transition-transform duration-[1.4s] hover:scale-105"
               />
             </motion.div>
@@ -213,7 +203,7 @@ function Story() {
             >
               <img
                 src={team}
-                alt="Engineering team"
+                alt={t.teamAlt}
                 className="h-full w-full object-cover transition-transform duration-[1.4s] hover:scale-105"
               />
             </motion.div>
@@ -224,11 +214,11 @@ function Story() {
               transition={{ duration: 0.9, delay: 0.35, ease: EASE }}
               className="col-span-2 rounded-3xl border border-foreground/10 bg-secondary/50 p-5 backdrop-blur"
             >
-              <div className="text-xs uppercase tracking-[0.18em] text-foreground/50">Founded</div>
-              <div className="mt-2 font-display text-3xl italic">1997</div>
-              <div className="mt-1 text-xs text-foreground/60">
-                Independent, engineer-led, privately held.
+              <div className="text-xs uppercase tracking-[0.18em] text-foreground/50">
+                {t.founded}
               </div>
+              <div className="mt-2 font-display text-3xl italic">{FOUNDED_YEAR}</div>
+              <div className="mt-1 text-xs text-foreground/60">{t.foundedNote}</div>
             </motion.div>
           </div>
         </div>
@@ -238,6 +228,9 @@ function Story() {
 }
 
 function Promise() {
+  const { m, flip } = useI18n();
+  const t = m.about.promise;
+
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const yImg = useTransform(scrollYProgress, [0, 1], [80, -80]);
@@ -256,7 +249,7 @@ function Promise() {
           >
             <img
               src={promise}
-              alt="Control room"
+              alt={t.imageAlt}
               className="h-full w-full object-cover transition-transform duration-[1.4s] hover:scale-105"
             />
           </motion.div>
@@ -270,15 +263,14 @@ function Promise() {
             <span className="font-mono">02</span>
             <span className="h-px w-10 bg-foreground/20" />
             <HeartHandshake className="h-3.5 w-3.5" />
-            <span>Our Promise</span>
+            <span>{t.label}</span>
           </motion.div>
 
           <motion.h2
             {...fadeUp}
             className="mt-6 font-display text-4xl leading-[1.05] tracking-tight md:text-5xl lg:text-[3.25rem]"
           >
-            We don't just deploy systems — we{" "}
-            <span className="italic text-accent">architect ecosystems.</span>
+            <Rich text={t.title} styles={{ em: "italic text-accent" }} />
           </motion.h2>
 
           <motion.p
@@ -286,21 +278,14 @@ function Promise() {
             transition={{ ...fadeUp.transition, delay: 0.15 }}
             className="mt-6 text-base leading-relaxed text-foreground/65 md:text-lg"
           >
-            By integrating local talent with global expertise, we turn long-term infrastructure
-            ambition into operational reality. From smart cities to industrial automation, our work
-            shapes a more connected and intelligent future.
+            {t.body}
           </motion.p>
 
           <ul className="mt-8 space-y-3.5">
-            {[
-              "Customized, scalable architectures designed for the next decade",
-              "Vendor-neutral systems integration — no lock-in, ever",
-              "In-region support engineering with global delivery standards",
-              "Sustainability embedded in every commissioning decision",
-            ].map((b, k) => (
+            {t.bullets.map((b, k) => (
               <motion.li
                 key={b}
-                initial={{ opacity: 0, x: -10 }}
+                initial={{ opacity: 0, x: -10 * flip }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.5, delay: 0.1 + k * 0.08, ease: EASE }}
@@ -318,30 +303,14 @@ function Promise() {
 }
 
 const pillars = [
-  {
-    icon: Target,
-    tag: "Mission",
-    title: "Engineering control systems that quietly outperform.",
-    copy: "Deliver integrated, future-proof systems that elevate efficiency, safety and sustainability across the built environment.",
-    img: svcBms,
-  },
-  {
-    icon: Eye,
-    tag: "Vision",
-    title: "A region of smarter, more resilient infrastructure.",
-    copy: "Be the most trusted systems integrator in the region — known for engineering rigor, not marketing volume.",
-    img: svcIot,
-  },
-  {
-    icon: HeartHandshake,
-    tag: "Values",
-    title: "Integrity, mastery, partnership.",
-    copy: "Heritage-rooted values guide how we hire, design and deliver — and how we hold ourselves accountable years after handover.",
-    img: svcComms,
-  },
-];
+  { id: "mission", icon: Target, img: svcBms },
+  { id: "vision", icon: Eye, img: svcIot },
+  { id: "values", icon: HeartHandshake, img: svcComms },
+] as const;
 
 function Pillars() {
+  const t = useI18n().m.about.pillars;
+
   return (
     <section className="relative border-t border-foreground/10 py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-6">
@@ -351,7 +320,7 @@ function Pillars() {
         >
           <span className="font-mono">03</span>
           <span className="h-px w-10 bg-foreground/20" />
-          <span>What guides us</span>
+          <span>{t.label}</span>
         </motion.div>
 
         <motion.h2
@@ -359,14 +328,13 @@ function Pillars() {
           transition={{ ...fadeUp.transition, delay: 0.1 }}
           className="mt-6 max-w-3xl font-display text-4xl leading-[1.05] tracking-tight md:text-6xl"
         >
-          The principles behind{" "}
-          <span className="italic text-accent">every commissioning decision.</span>
+          <Rich text={t.title} styles={{ em: "italic text-accent" }} />
         </motion.h2>
 
         <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-3">
           {pillars.map((p, i) => (
             <motion.article
-              key={p.tag}
+              key={p.id}
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
@@ -377,17 +345,19 @@ function Pillars() {
               <div className="aspect-[5/3] overflow-hidden rounded-2xl bg-foreground/5">
                 <img
                   src={p.img}
-                  alt={p.tag}
+                  alt={t.items[p.id].tag}
                   className="h-full w-full object-cover transition-transform duration-[1.4s] group-hover:scale-105"
                 />
               </div>
               <div className="mt-5 flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-foreground/55">
                 <p.icon className="h-3.5 w-3.5" />
-                {p.tag}
+                {t.items[p.id].tag}
               </div>
-              <h3 className="mt-3 font-display text-2xl leading-tight">{p.title}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-foreground/65">{p.copy}</p>
-              <ArrowUpRight className="absolute right-6 top-6 h-4 w-4 text-foreground/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
+              <h3 className="mt-3 font-display text-2xl leading-tight">{t.items[p.id].title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-foreground/65">
+                {t.items[p.id].copy}
+              </p>
+              <ArrowUpRight className="rtl:-scale-x-100 absolute end-6 top-6 h-4 w-4 text-foreground/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 group-hover:text-foreground" />
             </motion.article>
           ))}
         </div>
@@ -396,35 +366,10 @@ function Pillars() {
   );
 }
 
-const milestones = [
-  {
-    y: "1997",
-    t: "Founded",
-    c: "Established with a single mandate: rigorous, vendor-neutral controls engineering.",
-  },
-  {
-    y: "2006",
-    t: "First city-scale ITS",
-    c: "Delivered adaptive signal control across a metropolitan corridor.",
-  },
-  {
-    y: "2005",
-    t: "Centralized fire monitoring",
-    c: "Launched 24/7 multi-site monitoring platform with AI prioritization.",
-  },
-  {
-    y: "2007",
-    t: "SCADA water practice",
-    c: "Opened dedicated utility-grade SCADA practice for national water networks.",
-  },
-  {
-    y: "2025",
-    t: "Operations & maintenance",
-    c: "Scaled long-horizon O&M services for legacy and greenfield systems.",
-  },
-];
-
 function Timeline() {
+  const { m, flip } = useI18n();
+  const t = m.about.timeline;
+
   return (
     <section className="relative border-t border-foreground/10 bg-secondary/40 py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-6">
@@ -434,7 +379,7 @@ function Timeline() {
         >
           <span className="font-mono">04</span>
           <span className="h-px w-10 bg-foreground/20" />
-          <span>Milestones</span>
+          <span>{t.label}</span>
         </motion.div>
 
         <motion.h2
@@ -442,27 +387,27 @@ function Timeline() {
           transition={{ ...fadeUp.transition, delay: 0.1 }}
           className="mt-6 max-w-3xl font-display text-4xl leading-[1.05] tracking-tight md:text-6xl"
         >
-          A decade of <span className="italic text-accent">quiet, compounding work.</span>
+          <Rich text={t.title} styles={{ em: "italic text-accent" }} />
         </motion.h2>
 
         <div className="mt-16 relative">
-          <div className="pointer-events-none absolute left-[6.5rem] top-2 bottom-2 hidden w-px bg-foreground/15 md:block" />
+          <div className="pointer-events-none absolute start-[6.5rem] top-2 bottom-2 hidden w-px bg-foreground/15 md:block" />
           <ul className="space-y-10">
-            {milestones.map((m, i) => (
+            {t.items.map((item, i) => (
               <motion.li
-                key={m.y}
-                initial={{ opacity: 0, x: -20 }}
+                key={item.y}
+                initial={{ opacity: 0, x: -20 * flip }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.7, delay: i * 0.08, ease: EASE }}
                 className="grid grid-cols-1 gap-3 md:grid-cols-[7rem_1fr] md:items-start md:gap-10"
               >
-                <div className="font-display text-3xl italic text-accent md:text-4xl">{m.y}</div>
-                <div className="relative md:pl-10">
-                  <div className="absolute -left-[1.05rem] top-3 hidden h-2.5 w-2.5 rounded-full bg-accent ring-4 ring-secondary md:block" />
-                  <h3 className="font-display text-xl md:text-2xl">{m.t}</h3>
+                <div className="font-display text-3xl italic text-accent md:text-4xl">{item.y}</div>
+                <div className="relative md:ps-10">
+                  <div className="absolute -start-[1.05rem] top-3 hidden h-2.5 w-2.5 rounded-full bg-accent ring-4 ring-secondary md:block" />
+                  <h3 className="font-display text-xl md:text-2xl">{item.t}</h3>
                   <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground/65 md:text-base">
-                    {m.c}
+                    {item.c}
                   </p>
                 </div>
               </motion.li>
@@ -475,6 +420,8 @@ function Timeline() {
 }
 
 function Pull() {
+  const t = useI18n().m.about.pull;
+
   return (
     <section className="relative border-t border-foreground/10 py-28 md:py-36">
       <div className="mx-auto max-w-5xl px-6 text-center">
@@ -483,16 +430,14 @@ function Pull() {
           {...fadeUp}
           className="mt-8 font-display text-3xl leading-[1.15] tracking-tight md:text-5xl"
         >
-          “We architect future-ready ecosystems where{" "}
-          <span className="italic text-accent">innovation meets reliability</span> — turning
-          long-horizon ambition into the systems that quietly run the day.”
+          <Rich text={t.quote} styles={{ em: "italic text-accent" }} />
         </motion.p>
         <motion.div
           {...fadeUp}
           transition={{ ...fadeUp.transition, delay: 0.15 }}
           className="mt-8 text-xs uppercase tracking-[0.22em] text-foreground/55"
         >
-          The Saudi Controls Promise
+          {t.by}
         </motion.div>
       </div>
     </section>
@@ -500,17 +445,19 @@ function Pull() {
 }
 
 function CTA() {
+  const t = useI18n().m.about.cta;
+
   return (
     <section className="relative border-t border-foreground/10 py-28">
       <div className="mx-auto max-w-7xl px-6">
         <div className="relative overflow-hidden rounded-[2rem] bg-foreground p-12 text-background md:p-20">
-          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-accent/15 blur-3xl" />
+          <div className="pointer-events-none absolute -end-24 -top-24 h-80 w-80 rounded-full bg-accent/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 start-1/3 h-80 w-80 rounded-full bg-accent/15 blur-3xl" />
           <motion.h2
             {...fadeUp}
             className="relative max-w-3xl font-display text-4xl leading-[1.05] tracking-tight md:text-6xl"
           >
-            Curious how we'd approach <span className="italic text-accent">your next system?</span>
+            <Rich text={t.title} styles={{ em: "italic text-accent" }} />
           </motion.h2>
           <motion.div
             {...fadeUp}
@@ -522,17 +469,17 @@ function CTA() {
               hash="contact"
               className="group inline-flex items-center gap-3 rounded-full bg-background px-6 py-3.5 text-sm font-medium text-foreground transition-all hover:-translate-y-0.5"
             >
-              Start a conversation
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-foreground/10 transition-transform group-hover:rotate-45">
-                <ArrowUpRight className="h-4 w-4" />
+              {t.start}
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-foreground/10 transition-transform group-hover:rotate-45 rtl:group-hover:-rotate-45">
+                <ArrowUpRight className="rtl:-scale-x-100 h-4 w-4" />
               </span>
             </Link>
             <Link
               to="/solutions"
               className="inline-flex items-center gap-2 rounded-full border border-background/30 px-6 py-3.5 text-sm font-medium text-background/90 transition-colors hover:bg-background/10"
             >
-              Explore Solutions
-              <ArrowUpRight className="h-4 w-4" />
+              {t.explore}
+              <ArrowUpRight className="rtl:-scale-x-100 h-4 w-4" />
             </Link>
           </motion.div>
         </div>
