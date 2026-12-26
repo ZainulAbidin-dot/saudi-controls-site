@@ -29,20 +29,24 @@ import svcScada from "@/assets/svc-comms-2.jpeg";
 import svcScada2 from "@/assets/svc-scada.jpeg";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
-import { Ltr, Rich, useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/solutions")({
-  head: ({ match }) => {
-    const { meta } = match.context.i18n.m.solutions;
-    return {
-      meta: [
-        { title: meta.title },
-        { name: "description", content: meta.description },
-        { property: "og:title", content: meta.title },
-        { property: "og:description", content: meta.ogDescription },
-      ],
-    };
-  },
+  head: () => ({
+    meta: [
+      { title: "Solutions —  Saudi Controls" },
+      {
+        name: "description",
+        content:
+          "Bespoke technological solutions across intelligent transport, smart buildings, centralized fire monitoring and SCADA water management.",
+      },
+      { property: "og:title", content: "Solutions — Saudi Controls" },
+      {
+        property: "og:description",
+        content:
+          "Elevating innovation through bespoke technological mastery — where vision meets precision.",
+      },
+    ],
+  }),
   component: SolutionsLayout,
 });
 
@@ -68,20 +72,118 @@ const fadeUp = {
   transition: { duration: 0.8, ease: EASE },
 };
 
-const solutions = [
-  { id: "its", index: "01", icon: TrafficCone, primary: svcTraffic, secondary: svcTraffic2 },
-  { id: "bie", index: "02", icon: Building2, primary: svcBms, secondary: svcBms2 },
-  { id: "fire", index: "03", icon: Flame, primary: svcSecurity2, secondary: svcComms },
-  { id: "scada", index: "04", icon: Droplets, primary: svcScada, secondary: svcScada2 },
-  { id: "ev", index: "05", icon: Zap, primary: svcEv, secondary: svcEv2 },
-  { id: "security", index: "06", icon: ShieldCheck, primary: svcSecurity, secondary: svcIot },
-] as const;
+type Solution = {
+  id: string;
+  index: string;
+  icon: React.ElementType;
+  tag: string;
+  title: string;
+  copy: string;
+  bullets: string[];
+  primary: string;
+  secondary: string;
+};
 
-type Solution = (typeof solutions)[number];
+const solutions: Solution[] = [
+  {
+    id: "its",
+    index: "01",
+    icon: TrafficCone,
+    tag: "Intelligent Transportation",
+    title: "AI-driven traffic systems that move cities forward.",
+    copy: "We engineer adaptive signal control, real-time congestion prediction and collision-avoidance technology that dynamically tune urban mobility for efficiency, safety and sustainability.",
+    bullets: [
+      "Adaptive signal control with real-time congestion prediction",
+      "Traffic priority for emergency and public transport fleets",
+      "Pedestrian-first signal logic for high-density corridors",
+      "EV charging infrastructure integrated with smart grids",
+    ],
+    primary: svcTraffic,
+    secondary: svcTraffic2,
+  },
+  {
+    id: "bie",
+    index: "02",
+    icon: Building2,
+    tag: "Building Intelligent Ecosystems",
+    title: "Smart buildings that learn, protect and conserve.",
+    copy: "IoT-enabled Building Management Systems unify energy, security and life-safety into a single intelligent fabric — making real estate measurably more efficient and resilient.",
+    bullets: [
+      "Centralized BMS with energy-optimization analytics",
+      "Integrated fire detection and real-time site monitoring",
+      "Green building, EV networks and solar energy integration",
+      "Legacy modernization through AI-driven retrofits",
+    ],
+    primary: svcBms,
+    secondary: svcBms2,
+  },
+  {
+    id: "fire",
+    index: "03",
+    icon: Flame,
+    tag: "Centralized Fire Alarm Monitoring",
+    title: "Hundreds of sites. One pane of glass. Zero blind spots.",
+    copy: "A 24/7 surveillance platform that aggregates fire alarms across distributed estates and prioritizes high-risk incidents using AI — so response teams act on what matters first.",
+    bullets: [
+      "24/7 real-time surveillance from a single intuitive dashboard",
+      "GPRS / GSM and fiber-optic integration for urban and remote sites",
+      "AI-driven incident prioritization for rapid response",
+      "Scalable for residential complexes, industrial zones and city grids",
+    ],
+    primary: svcSecurity2,
+    secondary: svcComms,
+  },
+  {
+    id: "scada",
+    index: "04",
+    icon: Droplets,
+    tag: "SCADA — Water Supply Management",
+    title: "Modern SCADA for resilient, accountable water networks.",
+    copy: "End-to-end supervisory control for water utilities — pinpointing leaks, optimizing pumps and ensuring regulatory compliance, with the dashboards operators actually use.",
+    bullets: [
+      "Reduce non-revenue water — pinpoint leaks with 99% accuracy",
+      "Cut pump energy costs by up to 30% through optimization",
+      "Meet stringent water quality and sustainability regulations",
+      "Open architecture that scales from district to national grid",
+    ],
+    primary: svcScada,
+    secondary: svcScada2,
+  },
+  {
+    id: "ev",
+    index: "05",
+    icon: Zap,
+    tag: "EV Charging Infrastructure",
+    title: "Charging networks engineered for the electric era.",
+    copy: "From portable units to DC fast chargers and robotic charging, we design and deploy resilient EV infrastructure aligned with Vision 2030 and grid-scale realities.",
+    bullets: [
+      "Wall-mounted, DC fast and robotic charging solutions",
+      "Smart load balancing integrated with local grids",
+      "Portable EV charging for fleets and remote deployments",
+      "Payment, telemetry and remote diagnostics on one platform",
+    ],
+    primary: svcEv,
+    secondary: svcEv2,
+  },
+  {
+    id: "security",
+    index: "06",
+    icon: ShieldCheck,
+    tag: "Industrial Security Systems",
+    title: "Mission-critical protection for people, assets and perimeters.",
+    copy: "Layered security — perimeter intrusion detection, access control, video analytics and command centers — engineered for defense, energy and critical infrastructure sites.",
+    bullets: [
+      "Perimeter intrusion detection with AI-driven threat classification",
+      "Integrated access control and video analytics",
+      "24/7 command-and-control with unified dashboards",
+      "Hardened for defense, energy and critical infrastructure",
+    ],
+    primary: svcSecurity,
+    secondary: svcIot,
+  },
+];
 
 function Hero() {
-  const { hero: t, items } = useI18n().m.solutions;
-
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const yOrb1 = useTransform(scrollYProgress, [0, 1], [0, 180]);
@@ -92,11 +194,11 @@ function Hero() {
     <section ref={ref} className="relative isolate overflow-hidden pt-40 pb-28 md:pt-52 md:pb-36">
       <motion.div
         style={{ y: yOrb1 }}
-        className="pointer-events-none absolute -top-32 -start-32 h-[28rem] w-[28rem] rounded-full bg-radial-mint opacity-70 blur-2xl"
+        className="pointer-events-none absolute -top-32 -left-32 h-[28rem] w-[28rem] rounded-full bg-radial-mint opacity-70 blur-2xl"
       />
       <motion.div
         style={{ y: yOrb2 }}
-        className="pointer-events-none absolute -top-10 end-0 h-[22rem] w-[22rem] rounded-full bg-radial-amber opacity-60 blur-2xl"
+        className="pointer-events-none absolute -top-10 right-0 h-[22rem] w-[22rem] rounded-full bg-radial-amber opacity-60 blur-2xl"
       />
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent,oklch(from_var(--color-background)_l_c_h_/_0.9))]" />
 
@@ -106,20 +208,22 @@ function Hero() {
             to="/"
             className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-foreground/60 hover:text-foreground transition-colors"
           >
-            <ArrowLeft className="rtl:-scale-x-100 h-3.5 w-3.5" />
-            {t.back}
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Home
           </Link>
         </motion.div>
 
         <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.1 }} className="mt-6">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/10 bg-white/60 px-3.5 py-1.5 text-xs font-medium text-foreground/70 backdrop-blur">
             <Sparkles className="h-3.5 w-3.5" />
-            {t.pill}
+            Our Solutions
           </span>
         </motion.div>
 
         <h1 className="mt-7 max-w-5xl font-display text-5xl leading-[1.02] tracking-tight md:text-7xl lg:text-[5.5rem]">
-          <Rich text={t.title} styles={{ em: "italic text-accent", muted: "text-foreground/40" }} />
+          Elevating innovation through{" "}
+          <span className="italic text-accent">bespoke technological mastery</span>
+          <span className="text-foreground/40"> — where vision meets precision.</span>
         </h1>
 
         <motion.p
@@ -127,7 +231,8 @@ function Hero() {
           transition={{ ...fadeUp.transition, delay: 0.25 }}
           className="mt-8 max-w-2xl text-lg text-foreground/65 leading-relaxed"
         >
-          {t.intro}
+          Six practice areas. One disciplined engineering approach. We design, integrate and operate
+          the control systems that quietly run modern cities.
         </motion.p>
 
         <motion.div
@@ -145,8 +250,8 @@ function Hero() {
                 <span className="text-xs font-mono text-foreground/40">{s.index}</span>
                 <s.icon className="h-4 w-4 text-foreground/40 transition-colors group-hover:text-accent" />
               </div>
-              <div className="text-sm font-medium leading-snug">{items[s.id].tag}</div>
-              <ArrowUpRight className="rtl:-scale-x-100 mt-auto h-4 w-4 text-foreground/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 group-hover:text-foreground" />
+              <div className="text-sm font-medium leading-snug">{s.tag}</div>
+              <ArrowUpRight className="mt-auto h-4 w-4 text-foreground/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
             </a>
           ))}
         </motion.div>
@@ -156,10 +261,6 @@ function Hero() {
 }
 
 function SolutionBlock({ s, i }: { s: Solution; i: number }) {
-  const { m, flip } = useI18n();
-  const t = m.solutions;
-  const text = t.items[s.id];
-
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const yBig = useTransform(scrollYProgress, [0, 1], [60, -60]);
@@ -181,14 +282,14 @@ function SolutionBlock({ s, i }: { s: Solution; i: number }) {
             <span className="font-mono">{s.index}</span>
             <span className="h-px w-10 bg-foreground/20" />
             <s.icon className="h-3.5 w-3.5" />
-            <span>{text.tag}</span>
+            <span>{s.tag}</span>
           </motion.div>
 
           <motion.h2
             {...fadeUp}
             className="mt-6 font-display text-4xl leading-[1.05] tracking-tight md:text-5xl lg:text-[3.25rem]"
           >
-            {text.title}
+            {s.title}
           </motion.h2>
 
           <motion.p
@@ -196,14 +297,14 @@ function SolutionBlock({ s, i }: { s: Solution; i: number }) {
             transition={{ ...fadeUp.transition, delay: 0.15 }}
             className="mt-6 text-base leading-relaxed text-foreground/65 md:text-lg"
           >
-            {text.copy}
+            {s.copy}
           </motion.p>
 
           <ul className="mt-8 space-y-3.5">
-            {text.bullets.map((b, k) => (
+            {s.bullets.map((b, k) => (
               <motion.li
                 key={b}
-                initial={{ opacity: 0, x: -10 * flip }}
+                initial={{ opacity: 0, x: -10 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.5, delay: 0.1 + k * 0.08, ease: EASE }}
@@ -218,9 +319,10 @@ function SolutionBlock({ s, i }: { s: Solution; i: number }) {
           <motion.blockquote
             {...fadeUp}
             transition={{ ...fadeUp.transition, delay: 0.4 }}
-            className="mt-10 border-s-2 border-accent/50 ps-5 font-display text-lg italic text-foreground/75"
+            className="mt-10 border-l-2 border-accent/50 pl-5 font-display text-lg italic text-foreground/75"
           >
-            {t.quote}
+            “Our commitment to excellence and innovation drives us to deliver the best outcomes for
+            our clients.”
           </motion.blockquote>
         </div>
 
@@ -237,7 +339,7 @@ function SolutionBlock({ s, i }: { s: Solution; i: number }) {
             >
               <img
                 src={s.primary}
-                alt={text.tag}
+                alt={s.tag}
                 className="h-full w-full object-cover transition-transform duration-[1.4s] hover:scale-105"
               />
             </motion.div>
@@ -251,7 +353,7 @@ function SolutionBlock({ s, i }: { s: Solution; i: number }) {
             >
               <img
                 src={s.secondary}
-                alt={t.detailAlt.replace("{name}", text.tag)}
+                alt={`${s.tag} — detail`}
                 className="h-full w-full object-cover transition-transform duration-[1.4s] hover:scale-105"
               />
             </motion.div>
@@ -262,13 +364,22 @@ function SolutionBlock({ s, i }: { s: Solution; i: number }) {
               transition={{ duration: 0.9, delay: 0.35, ease: EASE }}
               className="col-span-2 rounded-3xl border border-foreground/10 bg-secondary/50 p-5 backdrop-blur"
             >
-              <div className="text-xs uppercase tracking-[0.18em] text-foreground/50">
-                {t.outcome}
-              </div>
+              <div className="text-xs uppercase tracking-[0.18em] text-foreground/50">Outcome</div>
               <div className="mt-2 font-display text-3xl italic">
-                <Ltr>{text.outcomeValue}</Ltr>
+                {["+38%", "−42%", "24/7", "99%", "50+", "15+"][i]}
               </div>
-              <div className="mt-1 text-xs text-foreground/60">{text.outcomeLabel}</div>
+              <div className="mt-1 text-xs text-foreground/60">
+                {
+                  [
+                    "average throughput uplift",
+                    "operational energy reduction",
+                    "monitoring uptime SLA",
+                    "leak detection accuracy",
+                    "EV stations deployed",
+                    "defense facilities supported",
+                  ][i]
+                }
+              </div>
             </motion.div>
           </div>
         </div>
@@ -278,19 +389,18 @@ function SolutionBlock({ s, i }: { s: Solution; i: number }) {
 }
 
 function CTA() {
-  const t = useI18n().m.solutions.cta;
-
   return (
     <section className="relative border-t border-foreground/10 py-28">
       <div className="mx-auto max-w-7xl px-6">
         <div className="relative overflow-hidden rounded-[2rem] bg-foreground p-12 text-background md:p-20">
-          <div className="pointer-events-none absolute -end-24 -top-24 h-80 w-80 rounded-full bg-accent/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 start-1/3 h-80 w-80 rounded-full bg-accent/15 blur-3xl" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-80 w-80 rounded-full bg-accent/15 blur-3xl" />
           <motion.h2
             {...fadeUp}
             className="relative max-w-3xl font-display text-4xl leading-[1.05] tracking-tight md:text-6xl"
           >
-            <Rich text={t.title} styles={{ em: "italic text-accent" }} />
+            Have a system that needs to be{" "}
+            <span className="italic text-accent">designed, integrated, or rescued?</span>
           </motion.h2>
           <motion.div
             {...fadeUp}
@@ -302,17 +412,17 @@ function CTA() {
               hash="contact"
               className="group inline-flex items-center gap-3 rounded-full bg-background px-6 py-3.5 text-sm font-medium text-foreground transition-all hover:-translate-y-0.5"
             >
-              {t.start}
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-foreground/10 transition-transform group-hover:rotate-45 rtl:group-hover:-rotate-45">
-                <ArrowUpRight className="rtl:-scale-x-100 h-4 w-4" />
+              Start a conversation
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-foreground/10 transition-transform group-hover:rotate-45">
+                <ArrowUpRight className="h-4 w-4" />
               </span>
             </Link>
             <Link
               to="/"
               className="inline-flex items-center gap-2 rounded-full border border-background/30 px-6 py-3.5 text-sm font-medium text-background/90 transition-colors hover:bg-background/10"
             >
-              <ArrowLeft className="rtl:-scale-x-100 h-4 w-4" />
-              {t.back}
+              <ArrowLeft className="h-4 w-4" />
+              Back to homepage
             </Link>
           </motion.div>
         </div>

@@ -1,31 +1,25 @@
 import { Link } from "@tanstack/react-router";
 import { Phone, Menu, X, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
-import { useI18n, type Messages } from "@/i18n";
 import logoAsset from "../assets/logo.png";
-
-type NavLabel = keyof Messages["nav"];
 
 const navLinks: {
   to: string;
-  label: NavLabel;
+  label: string;
   exact?: boolean;
 }[] = [
-  { to: "/", label: "home", exact: true },
-  { to: "/about", label: "about" },
-  { to: "/projects", label: "projects" },
+  { to: "/", label: "Home", exact: true },
+  { to: "/about", label: "About" },
+  { to: "/projects", label: "Projects" },
 ];
 
-const solutionLinks: { to: string; label: NavLabel }[] = [
-  { to: "/solutions", label: "allSolutions" },
-  { to: "/solutions/building-management-system-bms", label: "bms" },
-  { to: "/solutions/intelligent-traffic-system-its", label: "its" },
+const solutionLinks: { to: string; label: string }[] = [
+  { to: "/solutions", label: "All Solutions" },
+  { to: "/solutions/building-management-system-bms", label: "BMS" },
+  { to: "/solutions/intelligent-traffic-system-its", label: "ITS" },
 ];
 
 export function SiteNav() {
-  const { nav } = useI18n().m;
-
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [solutionsOpen, setSolutionsOpen] = useState(false);
@@ -90,11 +84,11 @@ export function SiteNav() {
           to="/"
           className="flex min-w-0 items-center"
           onClick={() => setOpen(false)}
-          aria-label={nav.homeLink}
+          aria-label="Saudi Controls — Home"
         >
           <img
             src={logoAsset}
-            alt={nav.logoAlt}
+            alt="Saudi Controls Limited"
             className="h-10 w-auto md:h-12 shrink-0 object-contain"
           />
         </Link>
@@ -113,7 +107,7 @@ export function SiteNav() {
                   "story-link text-sm text-foreground/70 transition-colors hover:text-foreground",
               }}
             >
-              {nav[l.label]}
+              {l.label}
             </Link>
           ))}
 
@@ -133,7 +127,7 @@ export function SiteNav() {
               onClick={() => setSolutionsOpen((value) => !value)}
               className="inline-flex items-center gap-1.5 text-sm text-foreground/70 transition-colors hover:text-foreground"
             >
-              <span>{nav.solutions}</span>
+              <span>Solutions</span>
               <ChevronDown
                 className={`h-4 w-4 transition-transform ${solutionsOpen ? "rotate-180" : ""}`}
               />
@@ -141,7 +135,7 @@ export function SiteNav() {
 
             {solutionsOpen && (
               <div
-                className="absolute start-0 top-full mt-3 min-w-48 rounded-xl border border-foreground/10 bg-background/95 p-2 shadow-[0_20px_40px_-24px_rgba(15,23,42,0.3)] backdrop-blur-xl"
+                className="absolute left-0 top-full mt-3 min-w-48 rounded-xl border border-foreground/10 bg-background/95 p-2 shadow-[0_20px_40px_-24px_rgba(15,23,42,0.3)] backdrop-blur-xl"
                 onMouseEnter={openSolutionsMenu}
                 onMouseLeave={closeSolutionsMenu}
               >
@@ -159,7 +153,7 @@ export function SiteNav() {
                         "block rounded-lg px-3 py-2 text-sm text-foreground/70 transition-colors hover:bg-foreground/5 hover:text-foreground",
                     }}
                   >
-                    {nav[item.label]}
+                    {item.label}
                   </Link>
                 ))}
               </div>
@@ -168,22 +162,19 @@ export function SiteNav() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <LanguageSwitcher />
-
           <Link
             to="/"
             hash="contact"
             onClick={() => setOpen(false)}
             className="group hidden items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-sm font-medium text-background transition-all hover:-translate-y-0.5 hover:shadow-lift md:inline-flex"
           >
-            {nav.contactUs}
-
+            Contact Us
             <Phone className="h-3.5 w-3.5 transition-transform group-hover:rotate-12" />
           </Link>
 
           <button
             type="button"
-            aria-label={open ? nav.closeMenu : nav.openMenu}
+            aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
@@ -217,12 +208,12 @@ export function SiteNav() {
                   "rounded-xl px-4 py-3 text-base text-foreground/75 transition-colors hover:bg-foreground/5 hover:text-foreground",
               }}
             >
-              {nav[l.label]}
+              {l.label}
             </Link>
           ))}
 
           <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-2 py-2 text-base">
-            <div className="px-2 py-1 text-sm font-medium text-foreground/60">{nav.solutions}</div>
+            <div className="px-2 py-1 text-sm font-medium text-foreground/60">Solutions</div>
             {solutionLinks.map((item) => (
               <Link
                 key={item.to}
@@ -237,7 +228,7 @@ export function SiteNav() {
                     "block rounded-lg px-4 py-2.5 text-sm text-foreground/75 transition-colors hover:bg-foreground/10 hover:text-foreground",
                 }}
               >
-                {nav[item.label]}
+                {item.label}
               </Link>
             ))}
           </div>
@@ -248,8 +239,7 @@ export function SiteNav() {
             onClick={() => setOpen(false)}
             className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-4 py-3 text-sm font-medium text-background"
           >
-            {nav.contactUs}
-
+            Contact Us
             <Phone className="h-3.5 w-3.5" />
           </Link>
         </nav>

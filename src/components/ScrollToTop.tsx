@@ -2,11 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowUp } from "lucide-react";
 
-import { useI18n } from "@/i18n";
-
 export function ScrollToTop() {
-  const { nav } = useI18n().m;
-
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
 
@@ -23,7 +19,8 @@ export function ScrollToTop() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const scrollTop = () =>
+    window.scrollTo({ top: 0, behavior: "smooth" });
 
   const R = 22;
   const C = 2 * Math.PI * R;
@@ -34,7 +31,7 @@ export function ScrollToTop() {
         <motion.button
           key="stt"
           type="button"
-          aria-label={nav.scrollToTop}
+          aria-label="Scroll to top"
           onClick={scrollTop}
           initial={{ opacity: 0, y: 20, scale: 0.8 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -42,7 +39,7 @@ export function ScrollToTop() {
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           whileHover={{ y: -4 }}
           whileTap={{ scale: 0.92 }}
-          className="group fixed bottom-6 end-6 z-50 grid h-14 w-14 place-items-center rounded-full bg-foreground text-background shadow-lift ring-1 ring-black/10 transition-shadow hover:shadow-[0_20px_60px_-15px_oklch(0.18_0.02_240/0.55)]"
+          className="group fixed bottom-6 right-6 z-50 grid h-14 w-14 place-items-center rounded-full bg-foreground text-background shadow-lift ring-1 ring-black/10 transition-shadow hover:shadow-[0_20px_60px_-15px_oklch(0.18_0.02_240/0.55)]"
         >
           {/* progress ring */}
           <svg

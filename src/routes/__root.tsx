@@ -9,9 +9,6 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import { useI18n, type I18n } from "@/i18n";
-import { SITE_URL, localizePath } from "@/i18n/config";
-import { alternateLinks } from "@/i18n/head";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import PageTransition from "@/components/PageTransition";
@@ -19,19 +16,20 @@ import ScrollToTop from "@/components/ScrollToTop";
 import logoAsset from "../assets/logo.png";
 
 function NotFoundComponent() {
-  const { errors } = useI18n().m;
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">{errors.notFoundTitle}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{errors.notFoundBody}</p>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          The page you're looking for doesn't exist or has been moved.
+        </p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            {errors.goHome}
+            Go home
           </Link>
         </div>
       </div>
@@ -42,8 +40,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  const { locale, m } = useI18n();
-  const { errors } = m;
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -52,9 +48,11 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          {errors.errorTitle}
+          This page didn't load
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">{errors.errorBody}</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Something went wrong on our end. You can try refreshing or head back home.
+        </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -63,13 +61,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            {errors.tryAgain}
+            Try again
           </button>
           <a
-            href={localizePath("/", locale)}
+            href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            {errors.goHome}
+            Go home
           </a>
         </div>
       </div>
@@ -77,53 +75,54 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-const OG_IMAGE =
-  "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6657f9cc-5e89-43ed-89a0-b54d74bdea31/id-preview-0a4b1891--0ed63f24-8992-4fa1-92a8-bd89a96326c8.lovable.app-1781969074834.png";
-
-const FONTS = {
-  ar: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap",
-  en: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap",
-};
-
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient; i18n: I18n }>()({
-  head: ({ match, matches }) => {
-    const { locale, m } = match.context.i18n;
-    const notFound = matches.some((x) => x.globalNotFound || x.status === "notFound");
-    const pathname = matches[matches.length - 1].pathname.replace(/(.)\/$/, "$1");
-    const title = notFound ? `${m.errors.notFoundTitle} — ${m.site.name}` : m.site.name;
-
-    return {
-      meta: [
-        { charSet: "utf-8" },
-        { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { title },
-        { name: "description", content: m.site.description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: m.site.description },
-        { property: "og:type", content: "website" },
-        { property: "og:site_name", content: m.site.name },
-        { property: "og:locale", content: locale === "ar" ? "ar_SA" : "en_US" },
-        { property: "og:locale:alternate", content: locale === "ar" ? "en_US" : "ar_SA" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: title },
-        { name: "twitter:description", content: m.site.description },
-        { property: "og:image", content: OG_IMAGE },
-        { name: "twitter:image", content: OG_IMAGE },
-        ...(notFound
-          ? [{ name: "robots", content: "noindex" }]
-          : [{ property: "og:url", content: SITE_URL + localizePath(pathname, locale) }]),
-      ],
-      links: [
-        ...(notFound ? [] : alternateLinks(pathname, locale)),
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-        { rel: "stylesheet", href: FONTS[locale] },
-        { rel: "stylesheet", href: appCss },
-        { rel: "icon", href: logoAsset, type: "image/png" },
-        { rel: "apple-touch-icon", href: logoAsset, type: "image/png" },
-      ],
-    };
-  },
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: "Saudi Controls" },
+      {
+        name: "description",
+        content:
+          "Saudi Controls designs, integrates and maintains advanced control, automation and infrastructure systems for industry and smart cities.",
+      },
+      { property: "og:title", content: "Saudi Controls" },
+      {
+        property: "og:description",
+        content:
+          "Saudi Controls designs, integrates and maintains advanced control, automation and infrastructure systems for industry and smart cities.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Saudi Controls" },
+      {
+        name: "twitter:description",
+        content:
+          "Saudi Controls designs, integrates and maintains advanced control, automation and infrastructure systems for industry and smart cities.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6657f9cc-5e89-43ed-89a0-b54d74bdea31/id-preview-0a4b1891--0ed63f24-8992-4fa1-92a8-bd89a96326c8.lovable.app-1781969074834.png",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/6657f9cc-5e89-43ed-89a0-b54d74bdea31/id-preview-0a4b1891--0ed63f24-8992-4fa1-92a8-bd89a96326c8.lovable.app-1781969074834.png",
+      },
+    ],
+    links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap",
+      },
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: logoAsset, type: "image/png" },
+      { rel: "apple-touch-icon", href: logoAsset, type: "image/png" },
+    ],
+  }),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -131,10 +130,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; i18n
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  const { locale, dir } = useI18n();
-
   return (
-    <html lang={locale} dir={dir}>
+    <html lang="en">
       <head>
         <HeadContent />
       </head>
