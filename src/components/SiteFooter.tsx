@@ -1,66 +1,66 @@
 import { Link } from "@tanstack/react-router";
-import { Ltr, useI18n, type Messages } from "@/i18n";
-import { EMAIL, EMAIL_HREF, PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
 import logoAsset from "../assets/logo.png";
 
 type Col = {
   h: string;
   links: {
     label: string;
-    /** Always written left to right: phone numbers and email addresses. */
-    ltr?: boolean;
     to?: string;
     hash?: string;
     href?: string;
   }[];
 };
 
-const getColumns = ({ nav, footer }: Messages): Col[] => [
+const columns: Col[] = [
   {
-    h: footer.company,
+    h: "Company",
     links: [
-      { label: nav.about, to: "/about" },
-      { label: nav.solutions, to: "/solutions" },
-      { label: nav.projects, to: "/projects" },
-      { label: footer.contact, to: "/", hash: "contact" },
+      { label: "About", to: "/about" },
+      { label: "Solutions", to: "/solutions" },
+      { label: "Projects", to: "/projects" },
+      { label: "Contact", to: "/", hash: "contact" },
     ],
   },
   {
-    h: footer.practices,
+    h: "Practices",
     links: [
-      { label: footer.its, to: "/solutions", hash: "its" },
-      { label: footer.bms, to: "/solutions", hash: "bie" },
-      { label: footer.security, to: "/solutions", hash: "fire" },
-      { label: footer.iot, to: "/solutions", hash: "iot" },
+      { label: "Intelligent Transport", to: "/solutions#its" },
+      { label: "Building Management", to: "/solutions#bie" },
+      { label: "Security Systems", to: "/solutions#fire" },
+      { label: "IoT & AI", to: "/solutions#iot" },
     ],
   },
   {
-    h: footer.contact,
+    h: "Contact",
     links: [
-      { label: EMAIL, href: EMAIL_HREF, ltr: true },
-      { label: PHONE_DISPLAY, href: PHONE_HREF, ltr: true },
-      { label: footer.location },
+      { label: "info@saudicontrols.com", href: "mailto:info@saudicontrols.com" },
+      { label: "+966 (11) 480 3338", href: "tel:+966114803338" },
+      { label: "Riyadh, Saudi Arabia" },
     ],
   },
 ];
 
 export function SiteFooter() {
-  const { m } = useI18n();
-  const { nav, footer } = m;
-
   return (
     <footer className="bg-foreground py-14 text-background/80">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
-          <Link to="/" className="inline-flex items-center" aria-label={nav.homeLink}>
+          <Link to="/" className="inline-flex items-center" aria-label="Saudi Controls — Home">
             <span className="inline-flex rounded-xl bg-background p-3">
-              <img src={logoAsset} alt={nav.logoAlt} className="h-12 w-auto object-contain" />
+              <img
+                src={logoAsset}
+                alt="Saudi Controls Limited"
+                className="h-12 w-auto object-contain"
+              />
             </span>
           </Link>
-          <p className="mt-5 max-w-xs text-sm text-background/60">{footer.blurb}</p>
+          <p className="mt-5 max-w-xs text-sm text-background/60">
+            Designing, integrating and maintaining the systems that move industry and cities
+            forward.
+          </p>
         </div>
 
-        {getColumns(m).map((c) => (
+        {columns.map((c) => (
           <div key={c.h}>
             <div className="text-xs uppercase tracking-[0.2em] text-background/40">{c.h}</div>
             <ul className="mt-4 space-y-2.5 text-sm">
@@ -79,7 +79,7 @@ export function SiteFooter() {
                   return (
                     <li key={l.label}>
                       <a href={l.href} className={cls}>
-                        {l.ltr ? <Ltr>{l.label}</Ltr> : l.label}
+                        {l.label}
                       </a>
                     </li>
                   );
@@ -96,10 +96,8 @@ export function SiteFooter() {
       </div>
 
       <div className="mx-auto mt-12 flex max-w-7xl flex-col items-start justify-between gap-3 border-t border-background/10 px-6 pt-6 text-xs text-background/50 sm:flex-row sm:items-center">
-        <span>
-          © {new Date().getFullYear()} {footer.rights}
-        </span>
-        <span>{footer.slogan}</span>
+        <span>© {new Date().getFullYear()} Saudi Controls Ltd. All rights reserved.</span>
+        <span>Empowering vision. Engineered by trust.</span>
       </div>
     </footer>
   );
