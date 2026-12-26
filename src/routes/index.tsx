@@ -39,7 +39,9 @@ import avatar4 from "@/assets/clients/HikVision.jpg";
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
 import avatar2 from "@/assets/clients/Ceer.png";
-import content from "@/data.json";
+import { Ltr, Rich, useI18n } from "@/i18n";
+import { EMAIL, EMAIL_HREF, FOUNDED_YEAR, PHONE_HREF } from "@/lib/contact";
+
 import rashidTower from "@/assets/projects/rashid-tower.jpg";
 import moiHq from "@/assets/projects/MOI-hq.jpg";
 import khobarAirbase from "@/assets/projects/khobar-airbase.jpg";
@@ -51,23 +53,13 @@ import partner3 from "@/assets/partners/la-semaforica.jpg";
 import partner4 from "@/assets/partners/optasense.jpg";
 import ceo from "@/assets/about-founder.png";
 
-const company = content.company;
-const aboutData = content.about;
-const latestNews = content.latest_news;
-const projects = content.projects;
-const values = content.values;
-const callToAction = content.call_to_action;
-
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: `${company.name} — ${company.tagline}` },
-      {
-        name: "description",
-        content: aboutData.summary,
-      },
-    ],
-  }),
+  head: ({ match }) => {
+    const { m } = match.context.i18n;
+    return {
+      meta: [{ title: m.home.metaTitle }, { name: "description", content: m.shared.about.summary }],
+    };
+  },
   component: Index,
 });
 
@@ -99,7 +91,8 @@ function SplitWords({
         <span key={i} className="inline-block overflow-hidden align-bottom pb-[0.12em]">
           <motion.span
             className="inline-block"
-            initial={{ y: "110%" }}
+            // Not above 100%: a word pushed fully out of its mask never counts as in view.
+            initial={{ y: "100%" }}
             whileInView={{ y: "0%" }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.9, delay: delay + i * stagger, ease: EASE }}
@@ -130,11 +123,11 @@ function PrimaryButton({
 }) {
   return (
     <button className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background shadow-float transition-all duration-500 hover:-translate-y-0.5 hover:shadow-lift">
-      <span className="absolute inset-0 -translate-x-full bg-[#123A68] transition-transform duration-500 group-hover:translate-x-0" />
+      <span className="absolute inset-0 -translate-x-full rtl:translate-x-full bg-[#123A68] transition-transform duration-500 group-hover:translate-x-0 rtl:group-hover:translate-x-0" />
       {/* shimmer sweep */}
-      <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shine" />
+      <span className="pointer-events-none absolute inset-y-0 -start-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shine" />
       <span className="relative">{children}</span>
-      <span className="relative grid h-7 w-7 place-items-center rounded-full bg-background/15 transition-transform duration-500 group-hover:rotate-45">
+      <span className="relative grid h-7 w-7 place-items-center rounded-full bg-background/15 transition-transform duration-500 group-hover:rotate-45 rtl:group-hover:-rotate-45">
         {icon}
       </span>
     </button>
@@ -145,7 +138,7 @@ function GhostButton({ children }: { children: React.ReactNode }) {
   return (
     <button className="group inline-flex items-center gap-2.5 rounded-full border border-foreground/15 bg-white/40 px-5 py-3 text-sm font-medium text-foreground backdrop-blur transition-all duration-500 hover:-translate-y-0.5 hover:border-foreground/40 hover:bg-white/80">
       {children}
-      <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" />
+      <ArrowRight className="rtl:-scale-x-100 h-4 w-4 transition-transform duration-500 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
     </button>
   );
 }
@@ -153,6 +146,10 @@ function GhostButton({ children }: { children: React.ReactNode }) {
 /* ---------- sections ---------- */
 
 function Hero() {
+  const { m, flip } = useI18n();
+  const { company, about, values } = m.shared;
+  const t = m.home.hero;
+
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const yPortrait = useTransform(scrollYProgress, [0, 1], [0, 140]);
@@ -167,12 +164,12 @@ function Hero() {
       <motion.div
         aria-hidden
         style={{ y: yOrb1 }}
-        className="pointer-events-none absolute -left-32 -top-24 h-[520px] w-[520px] rounded-full bg-radial-mint blur-2xl animate-blob"
+        className="pointer-events-none absolute -start-32 -top-24 h-[520px] w-[520px] rounded-full bg-radial-mint blur-2xl animate-blob"
       />
       <motion.div
         aria-hidden
         style={{ y: yOrb2 }}
-        className="pointer-events-none absolute -right-40 top-40 h-[600px] w-[600px] rounded-full bg-radial-amber blur-2xl animate-float-slow"
+        className="pointer-events-none absolute -end-40 top-40 h-[600px] w-[600px] rounded-full bg-radial-amber blur-2xl animate-float-slow"
       />
       {/* animated aurora sweep */}
       <div
@@ -196,10 +193,10 @@ function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: EASE }}
           >
-            <Pill>{`Founded ${company.founded} · ${company.headquarters.city}`}</Pill>
+            <Pill>{t.founded}</Pill>
           </motion.div>
 
-          <h1 className="mt-8 text-balance text-[52px] font-bold leading-[0.96] tracking-[-0.035em] text-ink sm:text-7xl lg:text-[92px]">
+          <h1 className="mt-8 text-balance text-[52px] font-bold leading-[0.96] tracking-[-0.035em] text-ink sm:text-7xl lg:text-[92px] rtl:text-[42px] rtl:sm:text-6xl rtl:lg:text-[68px]">
             <SplitWords text={company.name} />
             <br />
             <span className="font-display italic font-normal text-accent">
@@ -212,7 +209,7 @@ function Hero() {
             transition={{ ...fadeUp.transition, delay: 0.5 }}
             className="mt-8 max-w-xl text-lg leading-relaxed text-ink/85 sm:text-xl"
           >
-            {aboutData.summary}
+            {about.summary}
           </motion.p>
 
           <motion.div
@@ -221,10 +218,10 @@ function Hero() {
             className="mt-10 flex flex-wrap items-center gap-3"
           >
             <a href="#contact">
-              <PrimaryButton>Talk to Sales</PrimaryButton>
+              <PrimaryButton>{t.talkToSales}</PrimaryButton>
             </a>
             <Link to="/solutions">
-              <GhostButton>View Solutions</GhostButton>
+              <GhostButton>{t.viewSolutions}</GhostButton>
             </Link>
           </motion.div>
 
@@ -256,7 +253,7 @@ function Hero() {
           <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[280px] rounded-b-3xl bg-mint-gradient shadow-lift ring-1 ring-white/40">
             <motion.img
               src={heroPortrait}
-              alt="Saudi Controls engineering lead"
+              alt={t.imageAlt}
               width={1024}
               height={1280}
               initial={{ scale: 1.15 }}
@@ -268,42 +265,44 @@ function Hero() {
 
           {/* satisfied clients card */}
           <motion.div
-            initial={{ opacity: 0, x: 40, y: -10 }}
+            initial={{ opacity: 0, x: 40 * flip, y: -10 }}
             animate={{ opacity: 1, x: 0, y: 0 }}
             transition={{ delay: 0.7, duration: 0.8, ease: EASE }}
             whileHover={{ y: -4 }}
-            className="absolute -left-4 top-16 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-float ring-1 ring-black/5 backdrop-blur sm:-left-8"
+            className="absolute -start-4 top-16 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-float ring-1 ring-black/5 backdrop-blur sm:-start-8"
           >
             <div className="flex -space-x-2">
               <img src={avatar1} alt="" className="h-8 w-8 rounded-full ring-2 ring-white" />
               <img src={avatar2} alt="" className="h-8 w-8 rounded-full ring-2 ring-white" />
               <div className="grid h-8 w-8 place-items-center rounded-full bg-foreground text-[10px] font-semibold text-background ring-2 ring-white">
-                +98
+                <Ltr>+98</Ltr>
               </div>
             </div>
             <div className="text-xs font-medium leading-tight">
-              98% Satisfied
+              {t.satisfied}
               <br />
-              <span className="text-foreground/60">Clients</span>
+              <span className="text-foreground/60">{t.clients}</span>
             </div>
           </motion.div>
 
           {/* success card */}
           <motion.div
-            initial={{ opacity: 0, x: 40, y: 20 }}
+            initial={{ opacity: 0, x: 40 * flip, y: 20 }}
             animate={{ opacity: 1, x: 0, y: 0 }}
             transition={{ delay: 0.85, duration: 0.8, ease: EASE }}
             whileHover={{ y: -4 }}
-            className="absolute -right-2 bottom-8 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-float ring-1 ring-black/5 sm:-right-6"
+            className="absolute -end-2 bottom-8 flex items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-float ring-1 ring-black/5 sm:-end-6"
           >
             <div className="grid h-10 w-10 place-items-center rounded-full bg-mint">
               <CheckCircle2 className="h-5 w-5 text-foreground" />
             </div>
             <div className="leading-tight">
-              <div className="text-xl font-bold tracking-tight">100+</div>
-              <div className="text-xs text-foreground/60">Success Stories</div>
+              <div className="text-xl font-bold tracking-tight">
+                <Ltr>{t.successCount}</Ltr>
+              </div>
+              <div className="text-xs text-foreground/60">{t.successStories}</div>
             </div>
-            <div className="ml-3 flex h-10 items-end gap-1">
+            <div className="ms-3 flex h-10 items-end gap-1 rtl:flex-row-reverse">
               {[6, 10, 8, 14, 18].map((h, i) => (
                 <span
                   key={i}
@@ -320,14 +319,7 @@ function Hero() {
 }
 
 function Marquee() {
-  const items = [
-    "Engineering Experts",
-    "Systems Integration",
-    "Automation Solutions",
-    "Control Systems",
-    "Project Execution",
-    "Smart Engineering",
-  ];
+  const items = useI18n().m.home.marquee;
   const row = [...items, ...items, ...items];
   return (
     <div className="overflow-hidden border-y border-foreground/10 bg-background py-5">
@@ -344,18 +336,22 @@ function Marquee() {
 }
 
 function About() {
+  const { m } = useI18n();
+  const { company, about } = m.shared;
+  const t = m.home.about;
+
   return (
     <section id="about" className="relative bg-background py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
         <motion.div {...fadeUp}>
-          <Pill>About Saudi Controls</Pill>
+          <Pill>{t.pill}</Pill>
         </motion.div>
         <motion.h2
           {...fadeUp}
           transition={{ ...fadeUp.transition, delay: 0.05 }}
           className="mt-6 max-w-6xl text-balance text-2xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-4xl lg:text-5xl"
         >
-          {aboutData.vision}
+          {about.vision}
         </motion.h2>
 
         <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
@@ -368,7 +364,7 @@ function About() {
           >
             <motion.img
               src={aboutTeam}
-              alt="Saudi Controls engineering team"
+              alt={t.teamAlt}
               loading="lazy"
               width={1600}
               height={900}
@@ -379,8 +375,8 @@ function About() {
               className="h-full w-full object-cover transition-transform duration-[1500ms] ease-out group-hover:scale-[1.04]"
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-foreground/40 via-transparent to-transparent" />
-            <div className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-foreground backdrop-blur">
-              10+ Years Strong
+            <div className="absolute start-5 top-5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-foreground backdrop-blur">
+              {t.years}
             </div>
           </motion.div>
 
@@ -389,23 +385,23 @@ function About() {
               {...fadeUp}
               className="col-span-2 rounded-3xl bg-mint-gradient p-6 ring-1 ring-black/5 flex flex-col items-center justify-center text-center"
             >
-              <div className="font-display text-white text-5xl italic">{company.founded}</div>
-              <div className="mt-1 text-sm text-white/90">Year founded</div>
-              <div className="mt-2 text-xs text-white/80">
-                Established and committed to innovation
-              </div>
+              <div className="font-display text-white text-5xl italic">{FOUNDED_YEAR}</div>
+              <div className="mt-1 text-sm text-white/90">{t.yearFounded}</div>
+              <div className="mt-2 text-xs text-white/80">{t.established}</div>
             </motion.div>
 
             <motion.div {...fadeUp} className="rounded-3xl bg-secondary p-5">
               <Building2 className="h-5 w-5 text-accent" />
               <div className="mt-6 font-display text-3xl italic">{company.headquarters.city}</div>
-              <div className="text-xs text-foreground/60">Headquarters</div>
+              <div className="text-xs text-foreground/60">{t.headquarters}</div>
             </motion.div>
 
             <motion.div {...fadeUp} className="rounded-3xl bg-foreground p-5 text-background">
               <TrendingUp className="h-5 w-5 text-mint" />
-              <div className="mt-6 font-display text-3xl italic">300+</div>
-              <div className="text-xs text-background/60">Projects completed</div>
+              <div className="mt-6 font-display text-3xl italic">
+                <Ltr>{t.projectsCount}</Ltr>
+              </div>
+              <div className="text-xs text-background/60">{t.projectsCompleted}</div>
             </motion.div>
           </div>
         </div>
@@ -414,14 +410,16 @@ function About() {
           {...fadeUp}
           className="mt-12 max-w-3xl text-lg leading-relaxed text-foreground/70"
         >
-          {aboutData.summary}
+          {about.summary}
         </motion.p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/about">
-            <PrimaryButton icon={<ArrowRight className="h-4 w-4" />}>Our Story</PrimaryButton>
+            <PrimaryButton icon={<ArrowRight className="rtl:-scale-x-100 h-4 w-4" />}>
+              {t.ourStory}
+            </PrimaryButton>
           </Link>
           <a href="#contact">
-            <GhostButton>Contact Us</GhostButton>
+            <GhostButton>{t.contactUs}</GhostButton>
           </a>
         </div>
       </div>
@@ -431,53 +429,17 @@ function About() {
 
 /* services */
 const services = [
-  {
-    title: "Intelligent Transportation Systems",
-    desc: "Smart transport solutions enabling smooth mobility with intelligent traffic integration.",
-    img: svcTraffic,
-    icon: TrafficCone,
-  },
-  {
-    title: "Building Management System",
-    desc: "Smart-building stacks optimising energy, security and real-time operational efficiency.",
-    img: svcBms,
-    icon: Building2,
-  },
-  {
-    title: "EV Infrastructure",
-    desc: "Advanced EV solutions — smart charging, telemetry and optimised station design.",
-    img: svcEv,
-    icon: Zap,
-  },
-  {
-    title: "IoT & AI",
-    desc: "IoT platforms that capture real-time data, automate systems and integrate fleets of devices.",
-    img: svcIot,
-    icon: Cpu,
-  },
-  {
-    title: "Communication Systems",
-    desc: "Carrier-grade communication technology ensuring seamless connectivity and data exchange.",
-    img: svcComms,
-    icon: Radio,
-  },
-  {
-    title: "Security Systems",
-    desc: "Industrial security suites integrating with SCADA for real-time threat protection.",
-    img: svcSecurity,
-    icon: Shield,
-  },
-];
+  { id: "traffic", img: svcTraffic, secondary: svcTraffic2, icon: TrafficCone },
+  { id: "bms", img: svcBms, secondary: svcBms2, icon: Building2 },
+  { id: "ev", img: svcEv, secondary: svcEv2, icon: Zap },
+  { id: "iot", img: svcIot, secondary: svcIot3, icon: Cpu },
+  { id: "comms", img: svcComms, secondary: svcSecurity2, icon: Radio },
+  { id: "security", img: svcSecurity, secondary: svcSecurity3, icon: Shield },
+] as const;
 
-function OMRow({
-  s,
-  i,
-  secondary,
-}: {
-  s: (typeof services)[number];
-  i: number;
-  secondary: string;
-}) {
+function OMRow({ s, i }: { s: (typeof services)[number]; i: number }) {
+  const { om } = useI18n().m.home;
+  const t = om.services[s.id];
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -503,12 +465,12 @@ function OMRow({
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 1, ease: EASE }}
           className={`group absolute top-0 h-[78%] w-[62%] overflow-hidden rounded-[36px] shadow-lift ring-1 ring-black/5 ${
-            reversed ? "right-0" : "left-0"
+            reversed ? "end-0" : "start-0"
           }`}
         >
           <img
             src={s.img}
-            alt={s.title}
+            alt={t.title}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.06]"
           />
@@ -520,16 +482,16 @@ function OMRow({
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 1, delay: 0.15, ease: EASE }}
           className={`group absolute bottom-0 h-[52%] w-[48%] overflow-hidden rounded-[28px] shadow-card ring-1 ring-black/5 ${
-            reversed ? "left-0" : "right-0"
+            reversed ? "start-0" : "end-0"
           }`}
         >
           <img
-            src={secondary}
+            src={s.secondary}
             alt=""
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.06]"
           />
-          <div className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white/90 backdrop-blur">
+          <div className="absolute end-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white/90 backdrop-blur">
             <s.icon className="h-4 w-4" />
           </div>
         </motion.div>
@@ -544,14 +506,14 @@ function OMRow({
       >
         <div className="font-display text-sm italic text-accent">/ 0{i + 1}</div>
         <h3 className="mt-3 text-balance text-3xl font-bold leading-[1.05] tracking-[-0.02em] sm:text-5xl">
-          {s.title}
+          {t.title}
         </h3>
         <p className="mt-5 max-w-md text-base leading-relaxed text-foreground/65 sm:text-lg">
-          {s.desc}
+          {t.desc}
         </p>
         <button className="group mt-8 inline-flex items-center gap-2 text-sm font-medium text-foreground">
-          Explore capability
-          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          {om.explore}
+          <ArrowUpRight className="rtl:-scale-x-100 h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5" />
         </button>
       </motion.div>
     </div>
@@ -559,7 +521,8 @@ function OMRow({
 }
 
 function Services() {
-  const secondaries = [svcTraffic2, svcBms2, svcEv2, svcIot3, svcSecurity2, svcSecurity3];
+  const t = useI18n().m.home.om;
+
   return (
     <section id="solutions" className="bg-mint-soft/40 py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
@@ -568,19 +531,16 @@ function Services() {
             {...fadeUp}
             className="text-balance text-4xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-6xl lg:text-7xl"
           >
-            Operation &{" "}
-            <span className="font-display italic font-normal text-accent">Maintenance</span>
+            <Rich text={t.title} styles={{ em: "font-display italic font-normal text-accent" }} />
           </motion.h2>
           <motion.p {...fadeUp} className="text-base text-foreground/65 sm:text-lg">
-            Embedding O&amp;M from the earliest design phase keeps systems efficient and
-            cost-effective — and when you need complete maintenance or infrastructure support, we
-            are there end-to-end.
+            {t.intro}
           </motion.p>
         </div>
 
         <div className="mt-10 divide-y divide-foreground/10">
           {services.map((s, i) => (
-            <OMRow key={s.title} s={s} i={i} secondary={secondaries[i]} />
+            <OMRow key={s.id} s={s} i={i} />
           ))}
         </div>
       </div>
@@ -590,53 +550,20 @@ function Services() {
 
 /* featured showcase - 3d carousel */
 const showcaseItems = [
-  {
-    title: "EV Infrastructure",
-    desc: "Smart charging networks",
-    icon: "⚡",
-    count: "50+",
-    label: "Stations deployed",
-  },
-  {
-    title: "BMS Solutions",
-    desc: "Building automation",
-    icon: "🏢",
-    count: "71",
-    label: "Buildings managed",
-  },
-  {
-    title: "Traffic Systems",
-    desc: "City-scale mobility",
-    icon: "🚦",
-    count: "350+",
-    label: "Intersections",
-  },
-  {
-    title: "IoT Platforms",
-    desc: "Real-time data capture",
-    icon: "🔌",
-    count: "1000+",
-    label: "Devices connected",
-  },
-  {
-    title: "Security Suite",
-    desc: "Mission-critical protection",
-    icon: "🛡️",
-    count: "24/7",
-    label: "Monitoring active",
-  },
-  {
-    title: "Defense Programs",
-    desc: "Aerospace & military",
-    icon: "✈️",
-    count: "15+",
-    label: "Facilities supported",
-  },
-];
+  { id: "ev", icon: "⚡" },
+  { id: "bms", icon: "🏢" },
+  { id: "traffic", icon: "🚦" },
+  { id: "iot", icon: "🔌" },
+  { id: "security", icon: "🛡️" },
+  { id: "defense", icon: "✈️" },
+] as const;
 
 function Carousel3D() {
+  const { m, dir, flip } = useI18n();
+  const t = m.home.bento;
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
+    direction: dir,
     align: "center",
     dragFree: false,
   });
@@ -673,17 +600,18 @@ function Carousel3D() {
       className="w-full"
     >
       <div ref={emblaRef} className="overflow-hidden" style={{ perspective: "1000px" }}>
-        <div className="flex gap-6 -ml-6 pl-6">
+        <div className="flex gap-6 -ms-6 ps-6">
           {showcaseItems.map((item, i) => {
             const isCenter = i === selected;
             const distance = Math.abs(i - selected);
-            const offset = i > selected ? 1 : -1;
+            const offset = (i > selected ? 1 : -1) * flip;
+            const text = t.showcase[item.id];
 
             return (
               <motion.div
-                key={item.title}
+                key={item.id}
                 className="min-w-0 shrink-0 grow-0 basis-[85%] sm:basis-[45%]"
-                initial={{ opacity: 0, rotateY: 45 }}
+                initial={{ opacity: 0, rotateY: 45 * flip }}
                 animate={{
                   opacity: isCenter ? 1 : 0.4,
                   rotateY: isCenter ? 0 : 45 * offset,
@@ -694,20 +622,24 @@ function Carousel3D() {
                   transformStyle: "preserve-3d",
                 }}
               >
-                <div className="group relative h-64 overflow-hidden rounded-3xl bg-gradient-to-br from-accent/20 to-primary/10 p-8 backdrop-blur-md border border-white/10 shadow-2xl transition-all duration-500 hover:shadow-accent/20">
+                <div className="group relative h-64 rtl:max-sm:h-72 overflow-hidden rounded-3xl bg-gradient-to-br from-accent/20 to-primary/10 p-8 backdrop-blur-md border border-white/10 shadow-2xl transition-all duration-500 hover:shadow-accent/20">
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-gradient-to-t from-primary/20 to-transparent transition-opacity duration-500" />
 
                   <div className="relative z-10 flex flex-col h-full justify-between">
                     <div>
                       <div className="text-5xl mb-3">{item.icon}</div>
-                      <h3 className="text-2xl font-bold text-white">{item.title}</h3>
-                      <p className="mt-2 text-white/70 text-sm">{item.desc}</p>
+                      <h3 className="text-2xl font-bold text-white rtl:max-sm:text-xl">
+                        {text.title}
+                      </h3>
+                      <p className="mt-2 text-white/70 text-sm">{text.desc}</p>
                     </div>
 
                     <div className="flex items-baseline gap-2">
-                      <span className="text-4xl font-display italic text-accent">{item.count}</span>
+                      <span className="text-4xl font-display italic text-accent">
+                        <Ltr>{text.count}</Ltr>
+                      </span>
                       <span className="text-xs uppercase tracking-[0.15em] text-white/60">
-                        {item.label}
+                        {text.label}
                       </span>
                     </div>
                   </div>
@@ -744,17 +676,17 @@ function Carousel3D() {
         <div className="flex items-center gap-2">
           <button
             onClick={scrollPrev}
-            aria-label="Previous"
+            aria-label={t.previous}
             className="grid h-10 w-10 place-items-center rounded-full border border-accent/30 bg-accent/10 transition-all hover:border-accent hover:bg-accent/20"
           >
-            <ArrowLeft className="h-4 w-4 text-accent" />
+            <ArrowLeft className="rtl:-scale-x-100 h-4 w-4 text-accent" />
           </button>
           <button
             onClick={scrollNext}
-            aria-label="Next"
+            aria-label={t.next}
             className="grid h-10 w-10 place-items-center rounded-full border border-accent/30 bg-accent/10 transition-all hover:border-accent hover:bg-accent/20"
           >
-            <ArrowRight className="h-4 w-4 text-accent" />
+            <ArrowRight className="rtl:-scale-x-100 h-4 w-4 text-accent" />
           </button>
         </div>
       </div>
@@ -764,6 +696,9 @@ function Carousel3D() {
 
 /* what sets us apart - bento */
 function Bento() {
+  const { m, flip } = useI18n();
+  const t = m.home.bento;
+
   return (
     <section className="relative bg-background py-24 sm:py-32">
       <div
@@ -776,10 +711,10 @@ function Bento() {
             {...fadeUp}
             className="text-balance text-4xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-6xl lg:text-7xl"
           >
-            What sets us <span className="font-display italic font-normal text-accent">apart?</span>
+            <Rich text={t.title} styles={{ em: "font-display italic font-normal text-accent" }} />
           </motion.h2>
           <motion.p {...fadeUp} className="text-base text-foreground/65 sm:text-lg">
-            A partnership-driven approach designed for sustainable growth and long-term reliability.
+            {t.intro}
           </motion.p>
         </div>
 
@@ -792,7 +727,7 @@ function Bento() {
             <div className="mb-8">
               <div className="text-xs uppercase tracking-[0.2em] text-accent">/ 01</div>
               <h3 className="mt-4 max-w-lg text-balance text-2xl font-semibold leading-[1.1] text-white sm:text-3xl">
-                Over 100 projects successfully delivered
+                {t.delivered}
               </h3>
             </div>
             <Carousel3D />
@@ -805,9 +740,7 @@ function Bento() {
             className="md:col-span-2 rounded-3xl bg-mint-gradient p-8 ring-1 ring-black/5 hover-lift"
           >
             <div className="text-xs uppercase tracking-[0.2em] text-foreground/60">/ 02</div>
-            <h3 className="mt-4 text-balance text-2xl font-semibold leading-tight">
-              $50M+ in revenue driven for our clients.
-            </h3>
+            <h3 className="mt-4 text-balance text-2xl font-semibold leading-tight">{t.revenue}</h3>
             <svg viewBox="0 0 200 90" className="mt-6 w-full">
               <defs>
                 <linearGradient id="ar" x1="0" x2="0" y1="0" y2="1">
@@ -847,19 +780,14 @@ function Bento() {
             className="md:col-span-2 rounded-3xl bg-secondary p-8 hover-lift"
           >
             <div className="text-xs uppercase tracking-[0.2em] text-foreground/60">/ 03</div>
-            <h3 className="mt-4 text-2xl font-semibold leading-tight">
-              Always here to support you.
-            </h3>
-            <p className="mt-3 text-sm leading-relaxed text-foreground/60">
-              Clear, timely and dependable support for infrastructure, smart cities and industrial
-              operations across the Kingdom.
-            </p>
+            <h3 className="mt-4 text-2xl font-semibold leading-tight">{t.supportTitle}</h3>
+            <p className="mt-3 text-sm leading-relaxed text-foreground/60">{t.supportBody}</p>
             <div className="mt-6 flex items-center gap-2">
               <span className="relative flex h-2.5 w-2.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent/60" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
               </span>
-              <span className="text-xs font-medium">24 / 7 online</span>
+              <span className="text-xs font-medium">{t.online}</span>
             </div>
           </motion.div>
 
@@ -871,13 +799,13 @@ function Bento() {
           >
             <div className="text-xs uppercase tracking-[0.2em] text-foreground/60">/ 04</div>
             <h3 className="mt-4 max-w-sm text-balance text-2xl font-semibold leading-tight">
-              Trusted experts delivering real results for you.
+              {t.experts}
             </h3>
             <div className="mt-6 flex -space-x-3">
               {[avatar4, avatar3, avatar2, avatar1].map((a, i) => (
                 <motion.img
                   key={i}
-                  initial={{ opacity: 0, x: -10 }}
+                  initial={{ opacity: 0, x: -10 * flip }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.1 + i * 0.08, duration: 0.5, ease: EASE }}
@@ -887,10 +815,10 @@ function Bento() {
                 />
               ))}
               <div className="grid h-12 w-12 place-items-center rounded-full bg-foreground text-xs font-semibold text-background ring-2 ring-secondary">
-                +42
+                <Ltr>+42</Ltr>
               </div>
             </div>
-            <div className="mt-5 text-xs text-foreground/60">Experienced team</div>
+            <div className="mt-5 text-xs text-foreground/60">{t.team}</div>
           </motion.div>
 
           {/* tile 5 — retention */}
@@ -910,9 +838,7 @@ function Bento() {
               >
                 90%
               </motion.div>
-              <div className="pb-2 text-sm text-background/70">
-                client retention — they stay because we keep delivering value.
-              </div>
+              <div className="pb-2 text-sm text-background/70">{t.retention}</div>
             </div>
             <div className="mt-6 flex -space-x-2">
               {[partner1, partner2, partner3, partner4].map((a, i) => (
@@ -932,13 +858,10 @@ function Bento() {
 }
 
 /* solutions list */
-const solutions = content.solutions.map((title, index) => ({
-  n: String(index + 1).padStart(2, "0"),
-  t: title,
-  d: title,
-}));
-
 function SolutionsList() {
+  const { m } = useI18n();
+  const t = m.home.solutions;
+
   return (
     <section id="projects" className="bg-background py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
@@ -947,18 +870,17 @@ function SolutionsList() {
             {...fadeUp}
             className="text-balance text-4xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-6xl lg:text-7xl"
           >
-            Solutions & <span className="font-display italic font-normal">Technologies</span>
+            <Rich text={t.title} styles={{ em: "font-display italic font-normal" }} />
           </motion.h2>
           <motion.p {...fadeUp} className="text-base text-foreground/65 sm:text-lg">
-            Smart, integrated solutions for energy, utilities and industry — enhancing efficiency,
-            safety and reliability across operations.
+            {t.intro}
           </motion.p>
         </div>
 
         <div className="mt-12 divide-y divide-foreground/10 border-y border-foreground/10">
-          {solutions.map((s, i) => (
+          {m.shared.solutions.map((title, i) => (
             <motion.div
-              key={s.n}
+              key={title}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-30px" }}
@@ -966,13 +888,13 @@ function SolutionsList() {
               className="group grid cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-6 py-7 transition-colors hover:bg-mint-soft/30 sm:gap-12"
             >
               <span className="font-display text-2xl italic text-foreground/40 sm:text-3xl">
-                {s.n}
+                {String(i + 1).padStart(2, "0")}
               </span>
               <div className="min-w-0">
-                <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{s.t}</h3>
-                <p className="mt-1 truncate text-sm text-foreground/60">{s.d}</p>
+                <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h3>
+                <p className="mt-1 truncate text-sm text-foreground/60">{title}</p>
               </div>
-              <ArrowUpRight className="h-5 w-5 text-foreground/50 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
+              <ArrowUpRight className="rtl:-scale-x-100 h-5 w-5 text-foreground/50 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 group-hover:text-foreground" />
             </motion.div>
           ))}
         </div>
@@ -982,15 +904,20 @@ function SolutionsList() {
 }
 
 /* recent work carousel */
-const recentWork = projects.map((title, index) => ({
-  tag: title.split(" - ")[0] || "Project",
-  title,
-  img: [svcTraffic, khobarAirbase, moiHq, rashidTower, sabicHq, fasaliyaTower][index % 6],
-}));
+const workImages = [svcTraffic, khobarAirbase, moiHq, rashidTower, sabicHq, fasaliyaTower];
 
 function RecentWork() {
+  const { m, dir } = useI18n();
+  const t = m.home.work;
+  const recentWork = m.shared.projects.map((title, index) => ({
+    tag: title.split(" - ")[0],
+    title,
+    img: workImages[index % workImages.length],
+  }));
+
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: true,
+    direction: dir,
     align: "start",
     dragFree: false,
   });
@@ -1036,11 +963,11 @@ function RecentWork() {
       {/* ambient glows */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-40 top-24 h-[520px] w-[520px] rounded-full bg-radial-mint opacity-40 blur-3xl animate-blob"
+        className="pointer-events-none absolute -start-40 top-24 h-[520px] w-[520px] rounded-full bg-radial-mint opacity-40 blur-3xl animate-blob"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-40 bottom-0 h-[520px] w-[520px] rounded-full bg-radial-amber opacity-25 blur-3xl animate-float-slow"
+        className="pointer-events-none absolute -end-40 bottom-0 h-[520px] w-[520px] rounded-full bg-radial-amber opacity-25 blur-3xl animate-float-slow"
       />
       {/* subtle grain */}
       <div
@@ -1059,7 +986,7 @@ function RecentWork() {
             <motion.div {...fadeUp} className="flex items-center gap-3">
               <span className="h-px w-8 bg-background/40" />
               <span className="text-[10px] font-semibold uppercase tracking-[0.4em] text-background/50">
-                Featured Portfolio
+                {t.eyebrow}
               </span>
             </motion.div>
             <motion.h2
@@ -1067,16 +994,14 @@ function RecentWork() {
               transition={{ ...fadeUp.transition, delay: 0.05 }}
               className="text-balance text-5xl font-bold leading-[0.98] tracking-[-0.03em] sm:text-6xl lg:text-7xl"
             >
-              View our{" "}
-              <span className="font-display italic font-normal text-mint">recent work</span>
+              <Rich text={t.title} styles={{ em: "font-display italic font-normal text-mint" }} />
             </motion.h2>
             <motion.p
               {...fadeUp}
               transition={{ ...fadeUp.transition, delay: 0.1 }}
               className="max-w-xl text-base text-background/60 sm:text-lg"
             >
-              Results that reflect real growth, clear direction, and long-term impact across the
-              industries we serve.
+              {t.intro}
             </motion.p>
           </div>
 
@@ -1084,18 +1009,18 @@ function RecentWork() {
             <button
               type="button"
               onClick={scrollPrev}
-              aria-label="Previous project"
+              aria-label={t.previousProject}
               className="group grid h-14 w-14 place-items-center rounded-full border border-background/15 bg-background/[0.03] text-background/70 backdrop-blur transition-all duration-500 hover:-translate-y-0.5 hover:bg-background hover:text-ink"
             >
-              <ArrowLeft className="h-5 w-5 transition-transform duration-500 group-hover:-translate-x-0.5" />
+              <ArrowLeft className="rtl:-scale-x-100 h-5 w-5 transition-transform duration-500 group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5" />
             </button>
             <button
               type="button"
               onClick={scrollNext}
-              aria-label="Next project"
+              aria-label={t.nextProject}
               className="group grid h-14 w-14 place-items-center rounded-full border border-background/15 bg-background/[0.03] text-background/70 backdrop-blur transition-all duration-500 hover:-translate-y-0.5 hover:bg-background hover:text-ink"
             >
-              <ArrowRight className="h-5 w-5 transition-transform duration-500 group-hover:translate-x-0.5" />
+              <ArrowRight className="rtl:-scale-x-100 h-5 w-5 transition-transform duration-500 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5" />
             </button>
           </div>
         </div>
@@ -1109,7 +1034,7 @@ function RecentWork() {
           className="mt-14"
         >
           <div ref={emblaRef} className="overflow-hidden">
-            <div className="flex gap-6 pl-1 sm:gap-8">
+            <div className="flex gap-6 ps-1 sm:gap-8">
               {recentWork.map((w, i) => {
                 const isActive = i === selected;
                 return (
@@ -1136,7 +1061,7 @@ function RecentWork() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent opacity-90 transition-opacity duration-700 group-hover:opacity-60" />
 
-                      <span className="absolute right-8 top-8 font-mono text-[10px] tabular-nums tracking-tight text-background/40">
+                      <span className="absolute end-8 top-8 font-mono text-[10px] tabular-nums tracking-tight text-background/40">
                         {pad(i + 1)} &mdash; {pad(recentWork.length)}
                       </span>
 
@@ -1151,9 +1076,9 @@ function RecentWork() {
                           <div className="mt-6 h-px w-0 bg-background/40 transition-all duration-[900ms] ease-out group-hover:w-full" />
                           <div className="mt-5 flex items-center gap-3 opacity-0 transition-opacity duration-500 delay-100 group-hover:opacity-100">
                             <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-background/80">
-                              Explore project
+                              {t.explore}
                             </span>
-                            <ArrowUpRight className="h-4 w-4 text-background/80 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                            <ArrowUpRight className="rtl:-scale-x-100 h-4 w-4 text-background/80 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5" />
                           </div>
                         </div>
                       </div>
@@ -1173,7 +1098,7 @@ function RecentWork() {
                 <button
                   key={i}
                   type="button"
-                  aria-label={`Go to slide ${i + 1}`}
+                  aria-label={t.goToSlide.replace("{n}", String(i + 1))}
                   onClick={() => emblaApi?.scrollTo(i)}
                   className={`h-1 rounded-full transition-all duration-500 ${
                     i === selected ? "w-10 bg-mint" : "w-4 bg-background/20 hover:bg-background/40"
@@ -1192,18 +1117,18 @@ function RecentWork() {
               <button
                 type="button"
                 onClick={scrollPrev}
-                aria-label="Previous"
+                aria-label={m.home.bento.previous}
                 className="grid h-11 w-11 place-items-center rounded-full border border-background/15 text-background/70 hover:bg-background hover:text-ink"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft className="rtl:-scale-x-100 h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={scrollNext}
-                aria-label="Next"
+                aria-label={m.home.bento.next}
                 className="grid h-11 w-11 place-items-center rounded-full border border-background/15 text-background/70 hover:bg-background hover:text-ink"
               >
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="rtl:-scale-x-100 h-4 w-4" />
               </button>
             </div>
           </div>
@@ -1211,7 +1136,7 @@ function RecentWork() {
           {/* progress track */}
           <div className="relative mt-8 h-px w-full bg-background/10">
             <div
-              className="absolute left-0 top-0 h-full bg-mint shadow-[0_0_12px_oklch(0.86_0.13_165/0.55)] transition-[width] duration-300 ease-out"
+              className="absolute start-0 top-0 h-full bg-mint shadow-[0_0_12px_oklch(0.86_0.13_165/0.55)] transition-[width] duration-300 ease-out"
               style={{ width: `${Math.max(6, progress * 100)}%` }}
             />
           </div>
@@ -1223,23 +1148,18 @@ function RecentWork() {
 
 /* testimonial */
 function Testimonial() {
-  const metrics = [
-    { k: "ZEEDA", v: "Innovative solutions" },
-    { k: "CEER", v: "Cutting-edge technology" },
-    { k: "TAHAKOM", v: "Reliable performance" },
-    { k: "SATECH", v: "Sustainable practices" },
-    { k: "Saudi Aramco", v: "Reliable solutions" },
-    { k: "RCRC", v: "Trustworthy partner" },
-  ];
+  const { m } = useI18n();
+  const { company } = m.shared;
+  const t = m.home.clients;
+  const metrics = t.metrics;
+
   return (
     <section className="bg-foreground py-24 text-background sm:py-32">
       <div className="mx-auto max-w-7xl px-6">
         <motion.div {...fadeUp} className="max-w-3xl">
-          <Pill>What our clients say</Pill>
+          <Pill>{t.pill}</Pill>
           <h2 className="mt-6 text-balance text-3xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
-            Hear from clients on how we helped them gain{" "}
-            <span className="font-display italic font-normal text-mint">clarity</span> and{" "}
-            <span className="font-display italic font-normal text-mint">progress</span>.
+            <Rich text={t.title} styles={{ em: "font-display italic font-normal text-mint" }} />
           </h2>
         </motion.div>
 
@@ -1258,7 +1178,11 @@ function Testimonial() {
         </div>
 
         <div className="mt-14 grid gap-8 rounded-3xl border border-background/10 bg-background/5 p-8 sm:grid-cols-[1fr_auto] sm:items-end sm:p-10">
-          <p className="font-display text-2xl leading-snug sm:text-3xl">“{company.ceo.quote}”</p>
+          <p className="font-display text-2xl leading-snug sm:text-3xl">
+            {t.quoteOpen}
+            {company.ceo.quote}
+            {t.quoteClose}
+          </p>
           <div className="flex items-center gap-4">
             <img src={ceo} alt="" className="h-14 w-14 rounded-full object-cover" />
             <div>
@@ -1268,7 +1192,7 @@ function Testimonial() {
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star key={i} className="h-3.5 w-3.5 fill-current" />
                 ))}
-                <span className="ml-2 text-xs text-background/60">Trusted partner</span>
+                <span className="ms-2 text-xs text-background/60">{t.trusted}</span>
               </div>
             </div>
           </div>
@@ -1279,6 +1203,9 @@ function Testimonial() {
 }
 
 function ITSNews() {
+  const { site, home } = useI18n().m;
+  const t = home.news;
+
   return (
     <section className="relative bg-background py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-6">
@@ -1288,13 +1215,13 @@ function ITSNews() {
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <Pill>News & Insights</Pill>
+              <Pill>{t.pill}</Pill>
               <h2 className="mt-5 max-w-3xl text-balance text-3xl font-bold leading-[1.05] tracking-[-0.02em] sm:text-4xl lg:text-5xl">
-                Intelligent Traffic Systems and Smart Mobility Infrastructure
+                {t.title}
               </h2>
             </div>
             <span className="rounded-full border border-foreground/10 bg-white/70 px-4 py-2 text-sm font-semibold text-foreground/70 backdrop-blur">
-              Saudi Controls
+              {site.name}
             </span>
           </div>
 
@@ -1303,14 +1230,7 @@ function ITSNews() {
             transition={{ ...fadeUp.transition, delay: 0.08 }}
             className="mt-8 max-w-4xl text-lg leading-relaxed text-foreground/70"
           >
-            Saudi Controls is a Saudi-based systems integrator with extensive experience in
-            Intelligent Traffic Systems (ITS) and Smart Mobility Infrastructure across the Kingdom.
-            We support infrastructure contractors and public entities with end-to-end services,
-            including system design, integration, implementation, and long-term operation and
-            maintenance for traffic management and related smart city solutions. Our local presence,
-            multi-disciplinary engineering teams, and familiarity with Saudi regulatory and project
-            environments make Saudi Controls a reliable partner for ITS deployments aligned with
-            Vision 2030 and major national infrastructure programs.
+            {t.body}
           </motion.p>
         </motion.div>
       </div>
@@ -1319,32 +1239,41 @@ function ITSNews() {
 }
 
 function CTA() {
+  const { m } = useI18n();
+  const t = m.home.cta;
+
   return (
     <section id="contact" className="bg-mint-soft/50 py-24 sm:py-32">
       <div className="mx-auto max-w-5xl px-6 text-center">
         <motion.div {...fadeUp}>
-          <Pill>Let's build it together</Pill>
+          <Pill>{t.pill}</Pill>
         </motion.div>
         <motion.h2
           {...fadeUp}
           className="mt-6 text-balance text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
         >
-          Engineered for <span className="font-display italic font-normal">reliability.</span>
-          <br />
-          Designed for <span className="font-display italic font-normal text-accent">growth.</span>
+          <Rich
+            text={t.title}
+            styles={{
+              b: "font-display italic font-normal",
+              em: "font-display italic font-normal text-accent",
+            }}
+          />
         </motion.h2>
         <motion.p
           {...fadeUp}
           className="mx-auto mt-6 max-w-xl text-base text-foreground/65 sm:text-lg"
         >
-          Tell us about your project. We'll respond within one business day with a clear next step.
+          {t.body}
         </motion.p>
         <motion.div {...fadeUp} className="mt-9 flex flex-wrap justify-center gap-3">
-          <a href="tel:+966114803338">
-            <PrimaryButton>{callToAction.message}</PrimaryButton>
+          <a href={PHONE_HREF}>
+            <PrimaryButton>{m.shared.callToAction}</PrimaryButton>
           </a>
-          <a href={`mailto:${callToAction.email}`}>
-            <GhostButton>{callToAction.email}</GhostButton>
+          <a href={EMAIL_HREF}>
+            <GhostButton>
+              <Ltr>{EMAIL}</Ltr>
+            </GhostButton>
           </a>
         </motion.div>
       </div>
